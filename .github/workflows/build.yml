@@ -4,6 +4,8 @@ on:
   push:
     paths:
       - "create_death_machines.zip"
+      - "patches/**"
+      - ".github/workflows/build.yml"
   workflow_dispatch:
 
 permissions:
@@ -29,6 +31,9 @@ jobs:
 
       - name: Extract project
         run: unzip -q create_death_machines.zip -d .
+
+      - name: Apply NeoForge 1.21.1 source fixes
+        run: git apply patches/neoforge-1.21.1-api-fixes.patch
 
       - name: Build mod
         working-directory: create_death_machines
