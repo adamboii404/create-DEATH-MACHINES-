@@ -1,0 +1,42 @@
+name: Build Create Death Machines JAR
+
+on:
+  push:
+    paths:
+      - "create_death_machines.zip"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.10.2"
+
+      - name: Extract project
+        run: unzip -q create_death_machines.zip -d .
+
+      - name: Build mod
+        working-directory: create_death_machines
+        run: gradle build --no-daemon
+
+      - name: Upload JAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: create-death-machines-jar
+          path: create_death_machines/build/libs/*.jar
+          if-no-files-found: error
